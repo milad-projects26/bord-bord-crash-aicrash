@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crash Board | ربات کرش</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080817;color:#fff;font-family:Tahoma,Arial}
+header{padding:22px;background:#11112b;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #37306c}
+.logo{font-size:25px;font-weight:bold;color:#a78bfa}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:#ddd;text-decoration:none;padding:8px}
+main{max-width:1100px;margin:25px auto;padding:12px}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#15152e;border:1px solid #39316e;border-radius:17px;padding:20px;margin-bottom:16px}
+.number{font-size:36px;font-weight:bold;color:#22e6a0;margin:12px 0}
+.purple{color:#a78bfa}
+.green{color:#22e6a0}
+.red{color:#fb5572}
+button{background:linear-gradient(90deg,#6d28d9,#9333ea);border:0;color:white;padding:13px 20px;border-radius:10px;font-size:16px;cursor:pointer}
+input{background:#09091c;border:1px solid #6250a0;padding:12px;color:white;border-radius:9px;width:100%;margin:8px 0}
+.history{display:flex;gap:9px;flex-wrap:wrap}
+.history span{background:#242044;padding:12px;border-radius:10px}
+canvas{width:100%;height:180px;background:#0b0b20;border-radius:12px}
+footer{text-align:center;color:#aaa;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🚀 CRASH BOARD</div>
+<nav>
+<a href="#home">خانه</a>
+<a href="#stats">آمار</a>
+<a href="#history">تاریخچه</a>
+<a href="#settings">تنظیمات</a>
+</nav>
+</header>
+
+<main id="home">
+<h2>🚀 داشبورد ربات کرش</h2>
+
+<div class="grid">
+<div class="card">
+ربات
+<div class="number green">● آنلاین</div>
+<small>وضعیت رابط کاربری</small>
+</div>
+<div class="card">
+آخرین ضریب ثبت‌شده
+<div class="number purple" id="last">2.17x</div>
+</div>
+<div class="card">
+تعداد ضرایب ثبت‌شده
+<div class="number" id="count">5</div>
+</div>
+</div>
+
+<div class="card">
+<h2>📊 نمودار ضرایب</h2>
+<canvas id="chart" width="900" height="180"></canvas>
+</div>
+
+<div class="card" id="history">
+<h2>📋 ثبت تاریخچه بازی</h2>
+<div class="history" id="items">
+<span>1.92x</span>
+<span>3.47x</span>
+<span>1.21x</span>
+<span>2.76x</span>
+<span>1.68x</span>
+</div>
+<input id="coefficient" type="number" min="1" step="0.01" placeholder="ضریب واقعی بازی را وارد کن">
+<button onclick="addResult()">ثبت ضریب</button>
+</div>
+
+<div class="card" id="stats">
+<h2>📈 آمار عملکرد</h2>
+<p>میانگین ضرایب: <b class="green" id="average">2.21x</b></p>
+<p>تعداد بازی‌ها: <b id="total">5</b></p>
+<p style="color:#ffbd45">این آمار از داده‌های ثبت‌شده محاسبه می‌شود.</p>
+</div>
+
+<div class="card" id="settings">
+<h2>⚙️ تنظیمات</h2>
+<label>هدف ضریب</label>
+<input id="target" type="number" value="2" min="1" step="0.1">
+<button onclick="saveTarget()">ذخیره تنظیمات</button>
+<p id="message"></p>
+</div>
+</main>
+
+<footer>
+Crash Board v1.0 | نسخه آزمایشی
+<br>این برنامه ضریب آینده را پیش‌بینی نمی‌کند.
+</footer>
+
+<script>
+let results=[1.92,3.47,1.21,2.76,1.68];
+
+function draw(){
+document.getElementById("last").textContent=results[results.length-1].toFixed(2)+"x";
+document.getElementById("count").textContent=results.length;
+document.getElementById("total").textContent=results.length;
+let avg=results.reduce((a,b)=>a+b,0)/results.length;
+document.getElementById("average").textContent=avg.toFixed(2)+"x";
+document.getElementById("items").innerHTML=results.slice().reverse().map(x=>"<span>"+x.toFixed(2)+"x</span>").join("");
+let c=document.getElementById("chart");
+let ctx=c.getContext("2d");
+ctx.clearRect(0,0,c.width,c.height);
+ctx.strokeStyle="#8b5cf6";
+ctx.lineWidth=4;
+ctx.beginPath();
+results.forEach((v,i)=>{
+let x=40+i*(820/Math.max(results.length-1,1));
+let y=160-Math.min(v,5)*28;
+if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+});
+ctx.stroke();
+}
+function addResult(){
+let v=Number(document.getElementById("coefficient").value);
+if(!Number.isFinite(v)||v<1){alert("ضریب معتبر وارد کن");return;}
+results.push(v);
+document.getElementById("coefficient").value="";
+draw();
+}
+function saveTarget(){
+let v=Number(document.getElementById("target").value);
+if(v<1){alert("هدف معتبر وارد کن");return;}
+document.getElementById("message").textContent="تنظیمات نمایشی ذخیره شد: "+v+"x";
+}
+draw();
+</script>
+</body>
+</html>
